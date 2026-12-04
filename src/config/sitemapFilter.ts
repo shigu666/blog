@@ -8,6 +8,7 @@ import { gamesConfig } from "./gamesConfig.ts";
 import { momentsConfig } from "./momentsConfig.ts";
 import { projectsConfig } from "./projectsConfig.ts";
 import { seriesConfig } from "./seriesConfig.ts";
+import { siteConfig } from "./siteConfig.ts";
 import { skillsConfig } from "./skillsConfig.ts";
 import { timelineConfig } from "./timelineConfig.ts";
 
@@ -33,20 +34,25 @@ export function getDisabledPages(): string[] {
  * 校验页面路径是否应当被收录进 sitemap。
  * 排除被关闭页面（例如 /skills/, /skills/index.html 等）以及 404 跳转存根。
  */
-export function isSitemapPageAllowed(pageUrl: string): boolean {
+export function isSitemapPageAllowed(
+	pageUrl: string,
+	basePath: string = siteConfig.base ?? "/",
+): boolean {
+	const pathname = new URL(pageUrl, "https://sitemap.invalid").pathname;
+	const base = new URL(
+		`/${basePath.split("/").filter(Boolean).join("/")}`,
+		"https://sitemap.invalid",
+	).pathname;
+	const relative =
+		base !== "/" && pathname.startsWith(`${base}/`)
+			? pathname.slice(base.length)
+			: pathname === base
+				? ""
+				: pathname;
+	const [page] = relative.split("/").filter(Boolean);
 	// 旧站 /aniexp/ 为自定义返图页，通过 public/_headers 标记 noindex 且不进入 sitemap。
-	if (pageUrl.endsWith("/aniexp/") || pageUrl.endsWith("/aniexp")) {
+	if (page === "aniexp") {
 		return false;
 	}
-	const disabled = getDisabledPages();
-	for (const p of disabled) {
-		if (
-			pageUrl.endsWith(`/${p}/`) ||
-			pageUrl.endsWith(`/${p}`) ||
-			pageUrl.includes(`/${p}/`)
-		) {
-			return false;
-		}
-	}
-	return true;
+	return !getDisabledPages().includes(page ?? "");
 }
