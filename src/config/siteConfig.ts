@@ -34,7 +34,7 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 	timeZone: "Asia/Shanghai",
 	themeColor: {
 		hue: 345, // Default hue 0-360. 站点设计默认粉紫（偏二次元）；262 紫 / 345 粉 也可选
-		fixed: true, // Hide the theme color picker for visitors
+		fixed: true, // 固定主题色：隐藏访客的主题配色控件，并忽略浏览器中保存的旧偏好
 		// Dynamic Material 3 palette style (TonalSpot/Vibrant/Content/Expressive/Rainbow/FruitSalad/Monochrome/Neutral/Fidelity)
 		style: "tonalSpot",
 		// Design spec version: "2021" (MD3) or "2025" (M3 Expressive)。角色集一致，

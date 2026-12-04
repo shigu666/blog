@@ -114,18 +114,29 @@ export function getDefaultHue(): number {
 	return siteConfig.themeColor.hue;
 }
 
+/** Whether visitors are forbidden from changing the theme color. */
+export function isThemeColorFixed(): boolean {
+	return siteConfig.themeColor.fixed;
+}
+
 export function getHue(): number {
+	if (isThemeColorFixed()) return getDefaultHue();
 	const stored = localStorage.getItem("hue");
 	return stored ? Number.parseInt(stored, 10) : getDefaultHue();
 }
 
 export function setHue(hue: number): void {
-	localStorage.setItem("hue", String(hue));
+	// A fixed theme color must ignore both the requested value and any stale
+	// visitor preference left in localStorage.
+	const effectiveHue = isThemeColorFixed() ? getDefaultHue() : hue;
+	if (!isThemeColorFixed()) {
+		localStorage.setItem("hue", String(effectiveHue));
+	}
 	const r = document.querySelector(":root") as HTMLElement;
 	if (!r) {
 		return;
 	}
-	r.style.setProperty("--hue", String(hue));
+	r.style.setProperty("--hue", String(effectiveHue));
 	applyCurrentScheme();
 }
 

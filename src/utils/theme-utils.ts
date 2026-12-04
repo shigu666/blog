@@ -75,21 +75,25 @@ export function isMcSpec(v: string): v is McSpec {
 }
 
 export function getStyle(): McStyle {
+	if (siteConfig.themeColor.fixed) return getDefaultStyle() as McStyle;
 	const stored = localStorage.getItem(STYLE_KEY);
 	return stored && isMcStyle(stored) ? stored : (getDefaultStyle() as McStyle);
 }
 
 export function getSpec(): McSpec {
+	if (siteConfig.themeColor.fixed) return getDefaultSpec() as McSpec;
 	const stored = localStorage.getItem(SPEC_KEY);
 	return stored && isMcSpec(stored) ? stored : (getDefaultSpec() as McSpec);
 }
 
 export function setStyle(style: McStyle): void {
+	if (siteConfig.themeColor.fixed) return;
 	localStorage.setItem(STYLE_KEY, style);
 	applyCurrentScheme();
 }
 
 export function setSpec(spec: McSpec): void {
+	if (siteConfig.themeColor.fixed) return;
 	localStorage.setItem(SPEC_KEY, spec);
 	applyCurrentScheme();
 }

@@ -114,7 +114,9 @@ export type SiteConfig = {
 	timeZone: string;
 
 	themeColor: {
+		/** 站点默认色相（0-360）。 */
 		hue: number;
+		/** 是否固定主题色。为 true 时隐藏访客的主题配色控件，并忽略浏览器中保存的色相、风格与规范。 */
 		fixed: boolean;
 		style: string;
 		spec: string;
