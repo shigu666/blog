@@ -1,7 +1,7 @@
 # 内容许可声明  
 本博客项目为[LyraVoid/Shirone](https://github.com/LyraVoid/Shirone)项目，使用[MIT](https://opensource.org/licenses/MIT)协议，但是博客中的所有内容、文章等**不在MIT协议下**，引用的文章、图片等的版权、著作权等相关权利归原作者所有。通常情况下本站原创内容声明如下：  
 
-本博客所有内容在没有额外声明时均遵守[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode)（[署名—非商业性使用—相同方式共享 4.0 协议国际版]([https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans))）  
+本博客所有内容在没有额外声明时均遵守[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode)（[署名—非商业性使用—相同方式共享 4.0 协议国际版](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans)）  
 
 本协议为默许协议，当您转载内容时即视为使用范围**不属于以下例外情况**且**同意本协议**，并取得非商业使用相关授权  
 
