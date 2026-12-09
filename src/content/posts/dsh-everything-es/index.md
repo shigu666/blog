@@ -1,27 +1,27 @@
 ---
-title: 为 DSH 加上 Everything：让智能体快速搜索 Windows 文件
+title: 为 DSH 加上 Everything，让大肥鱼少吃白饭
 published: 2026-12-08
 description: '做了一个插件把 Everything 的文件索引接入 DSH，更快更好地索引文件'
 #image: ''
 tags: [DSH, Everything, Windows, AI]
 category: 'AI工具'
-draft: true
+#draft: false
 #lang: ''
 ---
 
 在 Windows 上用 DSH（DeepSeek Harness）时，大肥鱼先找文件或者已安装的工具。  
-但是通常情况下只靠 `dir`、`Get-ChildItem` 或 `rg --files` 一层层翻目录或者猜测可能的路径，吃很多白饭。  
+但是通常情况下只能 `dir`、`Get-ChildItem` 或 `rg --files` 翻目录或者猜可能的路径，会吃很多白饭。  
 
 于是我隆重推出 `dsh-everything-es` 插件，把 [Everything](https://www.voidtools.com/) 的文件索引接入 DSH，注册一个 `search_files` 工具。可以直接按文件名或路径快速索引文件。  
 
-项目地址：<https://github.com/shigu666/dsh-everything-es>  
+::github{repo="shigu666/dsh-everything-es"}
 
 ## 目录  
 
 [1.为什么要做这个插件](#为什么要做这个插件)  
 [2.插件能做什么](#插件能做什么)  
 [3.安装与前置条件](#安装与前置条件)  
-[4.插件工作原理](#插件工作原理)  
+[4.工作原理](#工作原理)  
 [5.可用设置](#可用设置)  
 [6.使用示例](#使用示例)  
 
@@ -31,24 +31,14 @@ draft: true
 
 Everything 在 Windows 上一直是很好用的文件名搜索工具。它通过 NTFS 文件系统的 USN Journal 等机制维护文件索引，搜索时查询的是本地索引，通常不需要每次都重新遍历磁盘。  
 
-大肥鱼默认只能通过终端找文件。常见流程大概是这样：  
+大肥鱼默认只能通过终端查找文件，这个过程有几个问题：  
 
-1. 智能体先执行 `dir` 或 `Get-ChildItem` 查看当前目录；  
-2. 发现目录太多，再缩小范围或加 `-Recurse`；  
-3. 输出可能很长，又需要 `Select-Object`、`Where-Object` 等命令过滤；  
-4. 如果没找到，还得换路径、换关键词继续试。  
+- **慢**：每次都可能重新翻目录，尤其是想找Python这种环境的时候。  
+- **浪费白饭**：猜测一个可能的地方找不到就一直猜，猛猛吃白饭。  
 
-这个过程有几个问题：  
+既然本机已经有 Everything 索引，就没必要让大肥鱼去乱翻乱猜。插件将 Everything 的查询能力封装为 DSH 工具，只需调用一次，就能完成文件名或路径搜索。  
 
-- **慢**：每次都可能重新遍历目录，尤其在机械硬盘或文件很多的目录里更明显。  
-- **浪费 token**：命令回显、错误信息、无关文件列表都会进入模型上下文。  
-- **结果不稳定**：Windows PowerShell 和 Git Bash 的路径、编码、引号规则不同，容易多绕几步。  
-- **模型缺少“找文件”的专用动作**：目录命令既能看到子项，也能看到文件内容摘要，但智能体想要的通常只是一条准确路径。  
-
-既然本机已经有 Everything 索引，就没有必要让智能体每次重新“翻箱倒柜”。插件做的事很直接：把 Everything 的查询能力包装成 DSH 工具，让模型用一次调用完成文件名/路径搜索。  
-
-<!-- 截图占位 1：DSH 插件管理页，显示安装 dsh-everything-es 或填写 GitHub 地址的位置 -->
-![在 DSH 中安装 Everything 搜索插件](1.png)
+![插件页](1.png)
 
 # 插件能做什么  
 
@@ -64,7 +54,7 @@ search_files({ query, path?, max_results? })
 
 工具返回的是每行一个完整 Windows 路径，同时告诉模型结果是否因为达到上限而被截断。它只查询 Everything 索引中的**文件名和路径**，不会读取文件内容。  
 
-这一点很重要：它解决的是“文件在哪里”，不是“文件里写了什么”。需要全文检索时仍然应该用 `rg` 或 `grep`，两者是互补关系。  
+需要注意，`search_files` 解决的是“文件在哪里”，而不是“文件里写了什么”。如果需要查看文件内容，那就不是本插件该考虑的事情了。~~何况读内容比找简单多了~~  
 
 # 安装与前置条件  
 
@@ -85,7 +75,17 @@ search_files({ query, path?, max_results? })
 dsh plugin --profile web add github:shigu666/dsh-everything-es
 ```
 
-其中 `web` 是示例 profile，请换成自己实际使用的 profile。也可以打开 DSH 的 **插件 → 添加插件**，填写：  
+## 从源码安装  
+
+```bash
+git clone https://github.com/shigu666/dsh-everything-es.git
+dsh plugin --profile web add ./dsh-everything-es
+```
+
+> [!TIP]
+> 其中 `web` 是示例 profile，请换成自己实际使用的 profile。  
+
+也可以打开 DSH 页面的 **插件 → 添加插件**，填写：  
 
 ```text
 github:shigu666/dsh-everything-es
@@ -100,27 +100,23 @@ dsh plugin --profile web update dsh-everything-es
 dsh plugin --profile web remove dsh-everything-es
 ```
 
-# 插件工作原理  
+# 工作原理  
 
-整体流程可以概括为：  
+插件的调用流程如下：  
 
-```text
-模型调用 search_files
-        │
-        ▼
-DSH Host 插件校验参数、解析路径、定位 es.exe
-        │
-        ▼
-es.exe 查询正在运行的 Everything 本地索引
-        │
-        ▼
-结果写入临时 UTF-8 文件
-        │
-        ▼
-插件解析路径列表，返回给模型
-```
+:::steps
 
-具体来说，插件做了这些事：  
+1. **模型调用 search_files**
+
+2. **DSH Host 插件校验参数、解析路径、定位 es.exe**
+
+3. **es.exe 查询正在运行的 Everything 本地索引**
+
+4. **结果写入临时 UTF-8 文件**
+
+5. **插件解析路径列表，返回给模型**
+
+插件的实现主要包括以下几个部分：  
 
 ## 1. 在 Host 侧注册工具  
 
@@ -142,7 +138,7 @@ es.exe 查询正在运行的 Everything 本地索引
 
 ## 3. 把工具参数变成 Everything 查询  
 
-插件会把会话工作目录作为子进程的 `cwd`。如果模型传了相对路径，`path` 也会基于这个工作目录解析。  
+path 参数省略时插件会搜索整个 Everything 索引。如果传了相对路径，则会基于当前会话工作目录解析。  
 
 实际执行的命令形态类似：  
 
@@ -168,12 +164,9 @@ es.exe -n <返回上限> [-path <搜索目录>] -export-txt <临时文件> -utf8
 - `truncated`：是否达到返回上限；  
 - `note`：没有匹配项时的提示。  
 
-如果结果数量达到上限，模型会看到“结果已截断”的提示。这样它就知道应该缩小查询范围、增加 `path`，而不是误以为世界上只有这么多文件。  
+如果结果数量达到上限，模型会看到“结果已截断”的提示。模型可以据此缩小查询范围或调整 `path`，避免将当前返回结果误认为全部匹配项。  
 
 整个过程中，插件只读取 Everything 导出的路径文本，不会读取目标文件内容。  
-
-<!-- 截图占位 2：插件设置页，展示 esPath、maxResults、timeoutMs 三个配置项 -->
-![Everything 搜索插件设置页](2.png)
 
 # 可用设置  
 
@@ -184,6 +177,8 @@ es.exe -n <返回上限> [-path <搜索目录>] -export-txt <临时文件> -utf8
 | `esPath` | 空 | 显式指定 `es.exe` 路径，支持 `D:/...` 或 Git Bash 风格的 `/d/...`。留空时自动按常见安装目录、`PATH`、插件内置文件的顺序查找。 |
 | `maxResults` | `50` | 单次最多返回的路径数，范围 1–1000。 |
 | `timeoutMs` | `15000` | 单次 `es` 查询的最长运行时间，超时视为失败，范围 1–120000 毫秒。 |
+
+![插件设置页](2.png)
 
 设置保存后，下一次搜索就会生效，不需要重新安装插件。  
 
@@ -203,30 +198,12 @@ es.exe -n <返回上限> [-path <搜索目录>] -export-txt <临时文件> -utf8
 
 安装完成后，智能体可以在需要定位文件时调用工具。例如：  
 
-```text
-search_files({ query: "package.json" })
-```
+![模型调用成功示例对话](3.png)
+![调用成功详情](4.png)
 
-在指定目录内找 Markdown 文件：  
+## 调用失败示例  
 
-```text
-search_files({
-  query: "ext:md",
-  path: "src/content/posts"
-})
-```
+![模型调用失败示例对话](5.png)
+![调用失败详情](6.png)
 
-找 TypeScript 源文件，并把返回数量限制为 20：  
-
-```text
-search_files({
-  query: "*.ts",
-  path: "src",
-  max_results: 20
-})
-```
-
-Everything 支持的普通文本、通配符、`ext:` 等语法都可以继续使用。查询范围越明确，返回结果越少，智能体后续处理也越省 token。  
-
-<!-- 截图占位 3：对话中智能体调用 search_files 并返回 Windows 路径的界面 -->
-![智能体调用 search_files 的返回结果](3.png)
+Everything 支持的普通文本、通配符、`ext:` 等语法都可以继续使用。合理设置查询条件和搜索范围，可以减少无关结果，也能降低后续处理的 token 消耗。  
