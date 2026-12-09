@@ -116,6 +116,8 @@ dsh plugin --profile web remove dsh-everything-es
 
 5. **插件解析路径列表，返回给模型**
 
+:::
+
 插件的实现主要包括以下几个部分：  
 
 ## 1. 在 Host 侧注册工具  
