@@ -1,6 +1,6 @@
 ---
 title: 为 DSH 加上 Everything，让大肥鱼少吃白饭
-published: 2026-12-08
+published: 2026-12-09
 description: '做了一个插件把 Everything 的文件索引接入 DSH，更快更好地索引文件'
 #image: ''
 tags: [DSH, Everything, Windows, AI]
