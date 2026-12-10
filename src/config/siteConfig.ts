@@ -94,7 +94,7 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 		credit: {
 			// 旧站 banner.credit：显示横幅图片来源署名。
 			enable: true,
-			text: "ookamiriru",
+			text: "©ookamiriru",
 			url: "https://x.com/ookamiriru",
 		},
 	},
