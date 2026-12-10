@@ -3,7 +3,7 @@ title: pve多域名使用passkey
 published: 2026-01-31
 description: '让PVE内外网多个域名使用同一个passkey进行2FA'
 #image: ''
-tags: [PVE, 2FA, 家里云, passkey, WebAuthn]
+tags: [PVE, 2FA, 家里云, passkey, WebAuthn, 两步验证]
 category: '家里云'
 draft: false 
 #lang: ''
