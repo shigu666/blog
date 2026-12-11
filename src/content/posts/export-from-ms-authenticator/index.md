@@ -4,7 +4,7 @@ published: 2026-12-11
 description: '导出微软验证器里的密钥，掌控自己的验证码'
 #image: ''
 tags: [两步验证, Microsoft Authenticator, TOTP, 2FA]
-category: '技术'
+category: 'Android'
 draft: false
 #lang: ''
 ---
