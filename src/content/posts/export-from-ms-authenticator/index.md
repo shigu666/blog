@@ -44,7 +44,7 @@ Microsoft Authenticator 的 Android 包名是 `com.azure.authenticator`，应用
 
 - 普通第三方 OATH 账户的 `oath_secret_key` 通常直接保存为 Base32  
 - 微软账号的 `oath_secret_key` 通常保存为 Base64 编码的原始密钥  
-- 微软账号的8位验证码也是sha1算法只是使用6位  
+- 微软账号的8位验证码也是sha1算法，只是位数多  
 
 所以导出到标准 `otpauth://` 时：  
 
